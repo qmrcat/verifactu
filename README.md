@@ -106,7 +106,7 @@ Exemple de fitxer `factura.json`:
 
 ```json
 {
-  "IDEmisorFactura": "A39200019",
+  "IDEmisorFactura": "A39999919",
   "NumSerieFactura": "AX/202412-1",
   "FechaExpedicionFactura": "2025-1-1",
   "RefExterna": "Test Ref Externa",
@@ -116,7 +116,7 @@ Exemple de fitxer `factura.json`:
   "Destinatarios": [
     {
       "NombreRazon": "IVAN SOLE MARTINEZ",
-      "NIF": "39707287H"
+      "NIF": "A39999919H"
     }
   ],
   "Desglose": [
@@ -151,10 +151,10 @@ L'aplicació genera automàticament aquesta estructura:
 
 ```
 ./resultats/
-├── A39200019_AX_202412-1.ok        # Fitxer de resultat d'èxit (JSON)
-├── A39200019_AX_202412-1.err       # Fitxer d'error (JSON, si escau)
+├── A39999919_AX_202412-1.ok        # Fitxer de resultat d'èxit (JSON)
+├── A39999919_AX_202412-1.err       # Fitxer d'error (JSON, si escau)
 └── codisQR/
-    └── A39200019_AX_202412-1.qr.png # Codi QR de validació (PNG)
+    └── A39999919_AX_202412-1.qr.png # Codi QR de validació (PNG)
 ```
 
 ### Fitxer d'Èxit (.ok)
@@ -164,14 +164,14 @@ L'aplicació genera automàticament aquesta estructura:
   "timestamp": "2025-07-02T10:30:00.000Z",
   "status": "SUCCESS",
   "factura": {
-    "IDEmisorFactura": "A39200019",
+    "IDEmisorFactura": "A39999919",
     "NumSerieFactura": "AX/202412-1",
     "ImporteTotal": 121
   },
   "resposta": {
     "invoiceId": 12345,
     "qrUrl": "https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?...",
-    "huella": "0660B66CD777BBEA44938293BEA91A35040F6284A98F90FBCA82675E87543B4E",
+    "huella": "0660B66CD777284A98F90FBC293BEA91A35040F6284A98F90FBCA82675E87543B4E",
     "estadoAeat": "Registrado"
   }
 }
@@ -184,7 +184,7 @@ L'aplicació genera automàticament aquesta estructura:
   "timestamp": "2025-07-02T10:30:00.000Z",
   "status": "ERROR",
   "factura": {
-    "IDEmisorFactura": "A39200019",
+    "IDEmisorFactura": "A39999919",
     "NumSerieFactura": "AX/202412-1"
   },
   "error": {
