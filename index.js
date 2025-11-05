@@ -1,60 +1,62 @@
+#!/usr/bin/env node
+
 import 'dotenv/config';
-import { InvoiceProcessor } from './lib/invoice-processor.js';
+import { Command } from 'commander';
+import { InvoiceProcessor } from '../lib/invoice-processor.js';
+import { EXIT_CODES } from '../lib/errors.js';
 
-/**
- * Enviar factura a l'API Verifactu
- * @param {string} username - Nom d'usuari Verifactu
- * @param {string} apiKey - Clau API Verifactu
- * @param {string} invoiceFilePath - Ruta al fitxer JSON de factura
- * @param {Object} options - Opcions addicionals
- * @returns {Promise<boolean>} - Estat d'èxit
- */
-export async function submitInvoice(username, apiKey, invoiceFilePath, options = {}) {
-  const baseUrl = options.baseUrl || process.env.VERIFACTU_BASE_URL || 'https://app.verifactuapi.es/api';
-  const outputDir = options.outputDir || process.env.OUTPUT_DIR || './resultats';
+const program = new Command();
+
+async function submitCommand(invoiceFile, options) {
+  const { username, apiKey, outputDir = './resultats', baseUrl, verbose } = options;
   
-  const processor = new InvoiceProcessor(baseUrl, outputDir);
+  if (!username || !apiKey) {
+    console.error('❌ El nom d\'usuari i la clau API són obligatoris');
+    console.error('Utilitzeu les opcions --username i --api-key o configureu les variables d\'entorn VERIFACTU_USERNAME i VERIFACTU_API_KEY');
+    process.exit(EXIT_CODES.VALIDATION_ERROR);
+  }
+
+  const finalBaseUrl = baseUrl || process.env.VERIFACTU_BASE_URL || 'https://app.verifactuapi.es/api';
+  const processor = new InvoiceProcessor(finalBaseUrl, outputDir);
   
+  console.log(`🚀 Enviador de Factures Verifactu v1.0.0`);
+  console.log(`📁 Directori de sortida: ${outputDir}`);
+  console.log(`🌐 URL base API: ${finalBaseUrl}`);
+  console.log(`👤 Nom d'usuari: ${username}`);
+  console.log(`📋 Fitxer de factura: ${invoiceFile}\n`);
+
   try {
-    return await processor.processInvoice(username, apiKey, invoiceFilePath, options);
+    await processor.processInvoice(username, apiKey, invoiceFile, { verbose });
+    process.exit(EXIT_CODES.SUCCESS);
+    
   } catch (error) {
-    if (options.throwErrors) {
-      throw error;
-    }
-    return false;
+    const exitCode = processor.getExitCode(error);
+    process.exit(exitCode);
   }
 }
 
-// Permetre execució directa
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const [,, username, apiKey, invoiceFile] = process.argv;
-  
-  if (!username || !apiKey || !invoiceFile) {
-    console.error('Ús: node index.js <username> <apiKey> <invoiceFile>');
-    process.exit(1);
-  }
-  
-  try {
-    const success = await submitInvoice(username, apiKey, invoiceFile, { throwErrors: true });
-    process.exit(success ? 0 : 1);
-  } catch (error) {
-    const processor = new InvoiceProcessor();
-    process.exit(processor.getExitCode(error));
-  }
-}
+// Configurar CLI
+program
+  .name('verifactu-enviar')
+  .description('Enviar factures a l\'API espanyola Verifactu per al compliment fiscal')
+  .version('1.0.0')
+  .argument('<fitxer-factura>', 'Fitxer JSON que conté les dades de la factura')
+  .requiredOption('-u, --username <username>', 'Nom d\'usuari Verifactu')
+  .requiredOption('-k, --api-key <key>', 'Clau API Verifactu')
+  .option('-o, --output-dir <dir>', 'directori de sortida per als fitxers de resultat', './resultats')
+  .option('-b, --base-url <url>', 'URL base de l\'API Verifactu', 'https://app.verifactuapi.es/api')
+  .option('-v, --verbose', 'habilitar registre detallat')
+  .action(submitCommand);
 
+// Configurar tancament graceful
+process.on('SIGINT', () => {
+  console.log('\n⏹️  Procés interromput per l\'usuari');
+  process.exit(EXIT_CODES.SUCCESS);
+});
 
-/*
-# Enviar factura utilitzant CLI
-./bin/cli.js factura.json --username "el.vostre.usuari" --api-key "la-vostra-clau-api"
+process.on('SIGTERM', () => {
+  console.log('\n⏹️  Procés finalitzat');
+  process.exit(EXIT_CODES.SUCCESS);
+});
 
-# Amb directori de sortida personalitzat
-./bin/cli.js factura.json -u "el.vostre.usuari" -k "la-vostra-clau-api" -o "./resultats-personalitzats"
-
-# Amb registre detallat
-./bin/cli.js factura.json -u "el.vostre.usuari" -k "la-vostra-clau-api" --verbose
-
-# Utilitzant variables d'entorn
-
-
-*/
+program.parse();
